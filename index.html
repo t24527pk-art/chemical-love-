@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ケミカル・ラブ！ 〜恋と分子の共通テスト〜</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Zen Maru Gothic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background 0.8s ease;
+    }
+
+    .bg-morning {
+      background: linear-gradient(160deg, #f0f9ff 0%, #fefce8 48%, #ffedd5 100%);
+    }
+    .bg-afterschool {
+      background: linear-gradient(160deg, #fef3c7 0%, #fed7aa 48%, #fbcfe8 100%);
+    }
+    .bg-night {
+      background: linear-gradient(160deg, #e0e7ff 0%, #ddd6fe 50%, #f5d0fe 100%);
+    }
+
+    .bg-scene-layer {
+      background-image: url('bg_sheet.png');
+      background-repeat: no-repeat;
+      transition: background-position 0.5s ease, background-size 0.5s ease;
+    }
+    .bg-classroom-sunset { background-size: 300% 300%; background-position: 0% 0%; }
+    .bg-classroom-day    { background-size: 300% 300%; background-position: 50% 0%; }
+    .bg-library          { background-size: 300% 300%; background-position: 100% 0%; }
+    .bg-park             { background-size: 300% 300%; background-position: 0% 50%; }
+    .bg-aquarium         { background-size: 300% 300%; background-position: 50% 50%; }
+    .bg-cafe             { background-size: 300% 300%; background-position: 100% 50%; }
+    .bg-festival         { background-size: 400% 300%; background-position: 0% 100%; }
+    .bg-beach            { background-size: 400% 300%; background-position: 33.333% 100%; }
+    .bg-pool             { background-size: 400% 300%; background-position: 66.666% 100%; }
+    .bg-winter           { background-size: 400% 300%; background-position: 100% 100%; }
+
+    .scene-overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.52) 55%,
+        rgba(255, 255, 255, 0.72) 100%
+      );
+      pointer-events: none;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-4px) scale(1.015); }
+    }
+    @keyframes floatHeart {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-60px) scale(1.35); opacity: 0; }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .sprite-viewport {
+      width: 240px;
+      height: 290px;
+      background-repeat: no-repeat;
+      mix-blend-mode: multiply;
+      animation: breathe 3.8s ease-in-out infinite;
+      transform-origin: center bottom;
+      transition: background-position 0.25s ease, transform 0.25s ease;
+      filter: contrast(1.02) saturate(1.03);
+    }
+    @media (min-width: 640px) {
+      .sprite-viewport {
+        width: 270px;
+        height: 315px;
+      }
+    }
+    .sprite-viewport-sm {
+      width: 140px;
+      height: 170px;
+      background-repeat: no-repeat;
+      mix-blend-mode: multiply;
+      transition: background-position 0.2s ease;
+    }
+
+    .pop-in {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .heart-particle {
+      position: absolute;
+      pointer-events: none;
+      animation: floatHeart 1.15s ease-out forwards;
+      font-size: 1.5rem;
+      z-index: 40;
+    }
+
+    .btn-game {
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-game:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(0px) scale(0.98);
+    }
+    .btn-game:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-afterschool text-slate-800">
+  <div id="app" class="min-h-screen flex flex-col max-w-5xl mx-auto px-3 sm:px-5 pb-6 pt-3">
+
+    <!-- ヘッダー / ステータスバー -->
+    <header class="glass rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 mb-4 sticky top-2 z-30">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-pink-400 to-rose-500 text-white font-black shadow">C</span>
+        <div>
+          <h1 class="text-sm sm:text-base font-black text-slate-800 leading-tight">ケミカル・ラブ！</h1>
+          <p class="text-[11px] text-slate-500 font-medium">恋と分子の共通テスト</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
+        <div class="flex items-center gap-1.5 bg-amber-100/90 text-amber-800 px-3 py-1.5 rounded-full border border-amber-200">
+          <span>💰</span>
+          <span id="status-money">¥1,500</span>
+        </div>
+
+        <button id="btn-time-toggle" onclick="cycleTime()" class="btn-game flex items-center gap-1.5 bg-sky-100/90 hover:bg-sky-200 text-sky-800 px-3 py-1.5 rounded-full border border-sky-200">
+          <span id="time-icon">🌇</span>
+          <span id="time-label">放課後</span>
+        </button>
+
+        <div class="flex items-center gap-1.5 bg-pink-100/90 text-pink-800 px-3 py-1.5 rounded-full border border-pink-200">
+          <span>♥</span>
+          <span id="status-heroine">白川 栞</span>
+          <span id="status-rank" class="bg-white/80 px-2 py-0.5 rounded-full text-[11px]">知り合い</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main class="flex-1 flex flex-col">
+
+      <!-- 画面1: ホーム画面 -->
+      <section id="screen-home" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-1">
+        <div id="home-scene-card" class="glass bg-scene-layer bg-classroom-sunset rounded-3xl p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden min-h-[450px] lg:col-span-7">
+          <div class="absolute inset-0 scene-overlay z-0"></div>
+
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
+            <span id="home-heroine-tag" class="bg-white/85 text-slate-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm border border-white">
+              担当：無機化学（非金属・気体・酸塩基）
+            </span>
+            <div class="flex items-center gap-2 bg-white/85 px-3 py-1 rounded-full shadow-sm">
+              <span class="text-pink-500 text-xs font-black">好感度</span>
+              <div class="w-20 sm:w-24 h-2.5 bg-pink-100 rounded-full overflow-hidden">
+                <div id="home-affection-bar" class="h-full bg-gradient-to-r from-pink-400 to-rose-500 transition-all duration-500" style="width: 15%;"></div>
+              </div>
+              <span id="home-affection-num" class="text-xs font-black text-rose-600">15</span>
+            </div>
+          </div>
+
+          <div id="home-char-stage" class="relative z-10 flex-1 flex items-end justify-center my-1 min-h-[285px]"></div>
+
+          <div class="relative z-10 bg-white/95 rounded-2xl p-3.5 sm:p-4 shadow-md border-2 border-pink-100">
+            <div class="flex items-center justify-between mb-1">
+              <span id="home-dialogue-name" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-pink-500 text-white">白川 栞</span>
+              <button onclick="refreshHomeDialogue()" class="text-[11px] font-bold text-slate-400 hover:text-pink-500 transition">💬 話しかける</button>
+            </div>
+            <p id="home-dialogue-text" class="text-sm sm:text-base font-medium text-slate-700 leading-relaxed min-h-[48px]">
+              放課後の図書室、静かで落ち着きますね。……あ、もしよかったら一緒に化学の復習、しませんか？
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <div class="glass rounded-3xl p-4">
+            <h2 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2.5">ヒロイン選択（全員解放済み）</h2>
+            <div id="heroine-selector" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <div class="glass rounded-3xl p-4 flex-1 flex flex-col justify-between gap-2.5">
+            <h2 class="text-xs font-black text-slate-500 uppercase tracking-wider">メニュー</h2>
+            <div class="grid grid-cols-1 gap-2.5 flex-1">
+              <button onclick="startQuizMode('heroine')" class="btn-game w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-2xl p-3.5 flex items-center justify-between shadow-md">
+                <div class="text-left min-w-0">
+                  <div class="font-black text-sm sm:text-base">📖 会話クイズで学ぶ</div>
+                  <div class="text-[11px] text-pink-100">制服で一緒に勉強！正解で好感度UP</div>
+                </div>
+                <span class="text-xl shrink-0 ml-2">→</span>
+              </button>
+
+              <button onclick="startTutorMode()" class="btn-game w-full bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-2xl p-3.5 flex items-center justify-between shadow-md">
+                <div class="text-left min-w-0">
+                  <div class="font-black text-sm sm:text-base whitespace-nowrap">💼 家庭教師バイト</div>
+                  <div class="text-[11px] text-amber-100">友達に教えて報酬（¥1,000〜）をゲット</div>
+                </div>
+                <span class="text-xl shrink-0 ml-2">→</span>
+              </button>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="openShop()" class="btn-game bg-gradient-to-br from-emerald-400 to-teal-500 text-white rounded-2xl p-3 text-left shadow">
+                  <div class="font-black text-sm">🎁 ショップ</div>
+                  <div class="text-[11px] text-emerald-100">プレゼント購入</div>
+                </button>
+                <button onclick="openReviewNotebook()" class="btn-game bg-gradient-to-br from-indigo-400 to-blue-500 text-white rounded-2xl p-3 text-left shadow">
+                  <div class="font-black text-sm">📝 復習ノート</div>
+                  <div class="text-[11px] text-indigo-100">弱点問題 (<span id="review-count">0</span>)</div>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="openDateSelector()" class="btn-game bg-gradient-to-br from-fuchsia-500 to-purple-500 text-white rounded-2xl p-3 text-left shadow">
+                  <div class="font-black text-sm">🎡 デート</div>
+                  <div class="text-[11px] text-purple-100">私服・浴衣・冬・水着</div>
+                </button>
+                <button onclick="openGallery()" class="btn-game bg-gradient-to-br from-sky-500 to-cyan-500 text-white rounded-2xl p-3 text-left shadow">
+                  <div class="font-black text-sm">🖼️ ギャラリー</div>
+                  <div class="text-[11px] text-sky-100">立ち絵・表情ビューア</div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 画面2: クイズ画面 -->
+      <section id="screen-quiz" class="hidden flex-1 flex flex-col gap-3 pop-in">
+        <div id="quiz-scene-card" class="glass bg-scene-layer bg-classroom-sunset rounded-3xl p-4 sm:p-5 flex-1 flex flex-col justify-between relative overflow-hidden transition-all duration-500">
+          <div class="absolute inset-0 scene-overlay z-0"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2 relative z-10">
+            <button onclick="goHome()" class="btn-game bg-white/90 hover:bg-white text-slate-700 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">← ホームに戻る</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="quiz-mode-badge" class="bg-pink-500 text-white text-xs font-black px-3 py-1 rounded-full shadow-sm">会話クイズ</span>
+              <span id="quiz-outfit-badge" class="bg-white/85 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">制服</span>
+              <span id="quiz-streak-badge" class="hidden bg-amber-400 text-white text-xs font-black px-2.5 py-1 rounded-full shadow-sm">🔥 0連続正解</span>
+            </div>
+          </div>
+
+          <div id="quiz-char-stage" class="flex items-end justify-center min-h-[260px] sm:min-h-[290px] relative z-10"></div>
+
+          <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-lg border-2 border-pink-100 relative z-10">
+            <div class="flex items-center justify-between mb-1.5">
+              <span id="quiz-speaker-name" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-pink-500 text-white">白川 栞</span>
+              <span id="quiz-topic-tag" class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">無機化学</span>
+            </div>
+
+            <p id="quiz-intro" class="text-xs sm:text-sm text-slate-500 font-medium mb-2"></p>
+            <h3 id="quiz-question" class="text-sm sm:text-base font-black text-slate-800 leading-relaxed mb-3.5"></h3>
+
+            <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+            <div id="quiz-result-box" class="hidden mt-4 p-3.5 rounded-xl border-2 pop-in">
+              <div class="flex items-center justify-between mb-1">
+                <span id="quiz-result-title" class="font-black text-sm"></span>
+                <span id="quiz-reward-text" class="text-xs font-black px-2 py-0.5 rounded-full"></span>
+              </div>
+              <p id="quiz-reaction" class="text-sm font-bold text-slate-700 mb-2"></p>
+              <div class="bg-white/85 rounded-lg p-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed border border-slate-200">
+                <span class="font-black text-indigo-600">【ワンポイント解説】</span>
+                <span id="quiz-explanation"></span>
+              </div>
+              <div class="mt-3 flex justify-end gap-2">
+                <button id="btn-quiz-next" onclick="nextQuizQuestion()" class="btn-game bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs sm:text-sm font-black px-5 py-2 rounded-full shadow">
+                  次の問題へ →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 画面3: デート選択画面 -->
+      <section id="screen-date" class="hidden flex-1 flex flex-col gap-3 pop-in">
+        <div class="glass rounded-3xl p-4 sm:p-6 flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-slate-800">🎡 デート先を選ぼう</h2>
+              <p class="text-xs text-slate-500 font-medium">
+                <strong id="date-target-name" class="text-pink-600">白川 栞</strong> とお出かけ！行き先に合わせて自動着替えします。
+              </p>
+            </div>
+            <button onclick="goHome()" class="btn-game bg-white text-slate-700 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm">← 戻る</button>
+          </div>
+          <div id="date-spots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- 画面4: ショップ画面 -->
+      <section id="screen-shop" class="hidden flex-1 flex flex-col gap-3 pop-in">
+        <div class="glass rounded-3xl p-4 sm:p-6 flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-slate-800">🎁 プレゼントショップ</h2>
+              <p class="text-xs text-slate-500 font-medium">購入すると <strong id="shop-target-name" class="text-pink-600">白川 栞</strong> にプレゼントできます！</p>
+            </div>
+            <button onclick="goHome()" class="btn-game bg-white text-slate-700 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm">← 戻る</button>
+          </div>
+
+          <div id="shop-feedback" class="hidden mb-4 p-3.5 rounded-2xl bg-pink-50 border-2 border-pink-200 flex items-center gap-4 pop-in">
+            <div id="shop-feedback-sprite" class="w-20 h-24 shrink-0 overflow-hidden flex items-end justify-center"></div>
+            <div>
+              <div id="shop-feedback-title" class="text-xs font-black text-pink-600"></div>
+              <p id="shop-feedback-text" class="text-sm font-bold text-slate-700 mt-0.5"></p>
+            </div>
+          </div>
+
+          <div id="shop-items" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- 画面5: 復習ノート画面 -->
+      <section id="screen-review" class="hidden flex-1 flex flex-col gap-3 pop-in">
+        <div class="glass rounded-3xl p-4 sm:p-6 flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-slate-800">📝 弱点復習ノート</h2>
+              <p class="text-xs text-slate-500 font-medium">間違えた問題が自動で記録されます。</p>
+            </div>
+            <button onclick="goHome()" class="btn-game bg-white text-slate-700 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm">← 戻る</button>
+          </div>
+          <div id="review-list" class="flex-1 space-y-3 overflow-y-auto max-h-[520px] pr-1"></div>
+        </div>
+      </section>
+
+      <!-- 画面6: ギャラリー画面 -->
+      <section id="screen-gallery" class="hidden flex-1 flex flex-col gap-3 pop-in">
+        <div class="glass rounded-3xl p-4 sm:p-6 flex-1 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-slate-800">🖼️ ギャラリー / 立ち絵ビューア</h2>
+              <p class="text-xs text-slate-500 font-medium">全4キャラ × 全5衣装 × 全4表情のスプライト切り抜きを確認できます。</p>
+            </div>
+            <button onclick="goHome()" class="btn-game bg-white text-slate-700 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm">← 戻る</button>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mb-3">
+            <div id="gallery-heroine-tabs" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 mb-5">
+            <div id="gallery-outfit-tabs" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div id="gallery-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 flex-1 items-stretch"></div>
+
+          <div class="mt-6 pt-5 border-t border-white/70">
+            <h3 class="text-sm font-black text-slate-800 mb-1">🏞️ 背景シート一覧（全10種）</h3>
+            <div id="gallery-bg-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const OUTFIT_MAP = {
+      uniform:  { sheet: 'base',  rows: 2, row: 0, label: '制服' },
+      casual:   { sheet: 'base',  rows: 2, row: 1, label: 'デート私服' },
+      swimsuit: { sheet: 'extra', rows: 3, row: 0, label: '水着' },
+      yukata:   { sheet: 'extra', rows: 3, row: 1, label: '浴衣' },
+      winter:   { sheet: 'extra', rows: 3, row: 2, label: '冬服' }
+    };
+
+    const EXPRESSION_MAP = {
+      normal: { col: 0, label: '通常' },
+      happy:  { col: 1, label: '笑顔・喜び' },
+      shy:    { col: 2, label: '照れ・赤面' },
+      sad:    { col: 3, label: '困り・拗ね' }
+    };
+
+    const TIMES = [
+      { id: 'morning', label: '朝', icon: '🌅', bgClass: 'bg-morning' },
+      { id: 'afterschool', label: '放課後', icon: '🌇', bgClass: 'bg-afterschool' },
+      { id: 'night', label: '夜', icon: '🌙', bgClass: 'bg-night' }
+    ];
+
+    const HEROINES = {
+      shiori: {
+        id: 'shiori',
+        name: '白川 栞',
+        tag: '無機化学（非金属元素・気体・酸塩基）',
+        themeColor: '#3b82f6',
+        sheets: { base: 'shiori_base.png', extra: 'shiori_extra.png' },
+        favoriteGifts: ['bookmark', 'herbtea'],
+        dialogues: {
+          morning: ['おはようございます！朝の空気は澄んでいますね。今日も一日、頑張りましょう。', '朝一番の図書室、窓から入る光が好きなんです。……あ、隣、空いてますよ？'],
+          afterschool: ['放課後の図書室、静かで落ち着きますね。……あ、もしよかったら一緒に化学の復習、しませんか？', 'ふふ、こうして二人で勉強していると、あっという間に時間が過ぎてしまいますね。'],
+          night: ['もうこんな時間ですね……。無理はしないでくださいね？私がずっと応援していますから。', '夜遅くまで勉強するなんて偉いです。……温かいハーブティー、淹れましょうか？'],
+          correct: ['ふふ、すごいです！大正解ですよ♪', 'さすがですね！私の説明、ちゃんと伝わっていたみたいで嬉しいです。'],
+          streak: ['これで{n}連続正解ですね！もうすっかり無機化学マスターです……かっこいいです！'],
+          wrong: ['惜しいです……でも大丈夫、間違えたところこそ覚え直すチャンスですから。'],
+          giftFav: 'えっ……これを私に？すごく嬉しいです、大切にしますね……！',
+          giftOther: 'ありがとうございます。お気持ちが何より嬉しいです♪'
+        }
+      },
+      milk: {
+        id: 'milk',
+        name: '桃瀬 みるく',
+        tag: '有機化学（脂肪族・官能基・異性体）',
+        themeColor: '#ec4899',
+        sheets: { base: 'milk_base.png', extra: 'milk_extra.png' },
+        favoriteGifts: ['macaron', 'plushie'],
+        dialogues: {
+          morning: ['おはよーっ！眠いから、みるくのことギュッてして起こして〜？', '朝ごはんに甘いマカロン食べたいな〜。ねえ、勉強終わったら一緒に食べよっ！'],
+          afterschool: ['ねえねえ、放課後なのに他の子見てない？みるくだけ見てなきゃダメなの！', '有機化学って名前がかわいいの多いよね〜。一緒に覚えよっ、えへへ！'],
+          night: ['こんな遅くまで起きてるの？えらいけど……みるくとお話しして寝よっ？', '夜はちょっと寂しいの……。だから、たくさん構ってくれたら嬉しいなっ。'],
+          correct: ['わぁい、大正解なの！えへへ、褒めて〜！', 'おっ、やるじゃん！ちょっと見直しちゃった〜♪'],
+          streak: ['きゃーっ！{n}連続正解だよっ！天才なの！？ご褒美に頭なでなでしてあげる〜！'],
+          wrong: ['ぶーっ、不正解なの！もう、しっかりしてよね〜。'],
+          giftFav: 'きゃあ〜っ！これみるくが欲しかったやつ！大好きーっ！！',
+          giftOther: 'えへへ、プレゼントありがとっ！嬉しいなの〜♪'
+        }
+      },
+      hina: {
+        id: 'hina',
+        name: '赤城 陽菜',
+        tag: '無機化学（金属元素・錯イオン・炎色反応）',
+        themeColor: '#f97316',
+        sheets: { base: 'hina_base.png', extra: 'hina_extra.png' },
+        favoriteGifts: ['energy', 'hairtie'],
+        dialogues: {
+          morning: ['おっす！朝練終わってめっちゃ元気〜！今日も全力でいこうじゃん！', 'おはよー！眠そうな顔してるぞ？ほら、ストレッチして目覚ませって！'],
+          afterschool: ['部活も終わったし、次は化学タイムじゃん！金属の色とか意外と覚えやすいぞ〜！', 'おっ、いいタイミングで来たな！ちょうど休憩しようと思ってたとこ！'],
+          night: ['うおっ、もう夜か！集中すると時間ってあっという間だよな〜！', '遅くまでお疲れ！ほら、水分補給ちゃんとして倒れるなよ〜？'],
+          correct: ['おっ、ナイス〜！さすがじゃん！', 'いい感じ〜！ハイタッチしよっ！いえーい！'],
+          streak: ['うおぉーっ！{n}連続正解じゃん！ゾーン入ってるなぁ、カッコいいぞ！'],
+          wrong: ['ドンマイドンマイ！一回ミスした方が本番で絶対忘れなくなるって！'],
+          giftFav: 'うわっ、マジで！？これめっちゃ欲しかったんだよ！サンキューな、最高〜！',
+          giftOther: 'おおっ、くれるのか？ありがとな！大事にするぞ〜！'
+        }
+      },
+      rin: {
+        id: 'rin',
+        name: '氷室 凛',
+        tag: '有機化学（芳香族・天然有機・高分子）',
+        themeColor: '#6366f1',
+        sheets: { base: 'rin_base.png', extra: 'rin_extra.png' },
+        favoriteGifts: ['tea', 'choco'],
+        dialogues: {
+          morning: ['おはよう。……朝からぼーっとしてないで、しゃんとしなさいよ。', '早起きね。見直したわ。……べ、別に待ってたわけじゃないから。'],
+          afterschool: ['生徒会の仕事が終わったから、特別に見てあげてもいいわよ。……感謝しなさいよね？', '芳香族は構造が命よ。丁寧に確認すれば、きっと解けるはずでしょう？'],
+          night: ['……こんな時間まで頑張っているのね。無理をして体調を崩したら、私が困るじゃない。', '紅茶を淹れたの。余っただけだから、飲んでいきなさいよ。'],
+          correct: ['ふふん、まあ当然ね。……よくできました。', '正解よ。……ちょっとだけ、見直してあげてもいいわ。'],
+          streak: ['{n}連続正解……？べ、別に驚いてなんかないわよ！……でも、すごいかも。'],
+          wrong: ['ちがうわよ。……でも、ここで間違えたなら本番は大丈夫ね。'],
+          giftFav: 'えっ……これを私に？べ、別に嬉しくなんかないけど……ありがとう。大事にするわ。',
+          giftOther: '……ありがとう。気が利くじゃない、もらっておくわね。'
+        }
+      }
+    };
+
+    const BG_SCENES = [
+      { id: 'classroom-sunset', label: '放課後の教室（夕日）', row: '上段・左', cssClass: 'bg-classroom-sunset' },
+      { id: 'classroom-day',    label: '昼の教室',             row: '上段・中央', cssClass: 'bg-classroom-day' },
+      { id: 'library',          label: '学校の図書室・図書館', row: '上段・右', cssClass: 'bg-library' },
+      { id: 'park',             label: '遊園地（夕方）',       row: '中段・左', cssClass: 'bg-park' },
+      { id: 'aquarium',         label: '水族館',               row: '中段・中央', cssClass: 'bg-aquarium' },
+      { id: 'cafe',             label: 'カフェ',               row: '中段・右', cssClass: 'bg-cafe' },
+      { id: 'festival',         label: '花火大会',             row: '下段・1列目', cssClass: 'bg-festival' },
+      { id: 'beach',            label: '夏の海・ビーチ',       row: '下段・2列目', cssClass: 'bg-beach' },
+      { id: 'pool',             label: '屋外プール',           row: '下段・3列目', cssClass: 'bg-pool' },
+      { id: 'winter',           label: '冬の街イルミ',         row: '下段・4列目', cssClass: 'bg-winter' }
+    ];
+
+    const DATE_SPOTS = [
+      { id: 'park', name: '遊園地', icon: '🎡', outfit: 'casual', sceneClass: 'bg-park', reqAff: 0, desc: '観覧車やジェットコースター！デート私服でお出かけ' },
+      { id: 'aquarium', name: '水族館', icon: '🐬', outfit: 'casual', sceneClass: 'bg-aquarium', reqAff: 0, desc: '青い水槽を二人で眺めるデート私服イベント' },
+      { id: 'cafe', name: 'カフェ', icon: '☕', outfit: 'casual', sceneClass: 'bg-cafe', reqAff: 0, desc: '甘いスイーツと化学トーク。デート私服でリラックス' },
+      { id: 'library', name: '市立図書館', icon: '📚', outfit: 'casual', sceneClass: 'bg-library', reqAff: 0, desc: '静かに勉強＆休憩。私服姿がいつもと違う雰囲気' },
+      { id: 'festival', name: '花火大会・夏祭り', icon: '🎆', outfit: 'yukata', sceneClass: 'bg-festival', reqAff: 20, desc: '【浴衣】炎色反応の花火を見上げる特別デート！' },
+      { id: 'beach', name: '夏の海・ビーチ', icon: '🏖️', outfit: 'swimsuit', sceneClass: 'bg-beach', reqAff: 40, desc: '【水着】親密度40以上で解放される夏のビーチイベント！' },
+      { id: 'pool', name: '屋外プール', icon: '🏊', outfit: 'swimsuit', sceneClass: 'bg-pool', reqAff: 40, desc: '【水着】親密度40以上で解放される屋外プールイベント！' },
+      { id: 'winter', name: '冬の街イルミネーション', icon: '❄️', outfit: 'winter', sceneClass: 'bg-winter', reqAff: 25, desc: '【冬服】コートとマフラー姿で寄り添う冬デート！' }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: 'bookmark', name: '押し花のしおり', price: 800, icon: '🔖', desc: '本好きにはたまらない上品なしおり' },
+      { id: 'herbtea', name: 'ハーブティーセット', price: 1200, icon: '🍵', desc: 'リラックスできる優しい香りのお茶' },
+      { id: 'macaron', name: '特製マカロン', price: 1000, icon: '🧁', desc: 'カラフルで甘〜い人気のスイーツ' },
+      { id: 'plushie', name: 'うさぎのぬいぐるみ', price: 1800, icon: '🐰', desc: 'ふわふわで抱き心地バツグン' },
+      { id: 'energy', name: 'エナジーバー詰合せ', price: 700, icon: '⚡', desc: '部活後の栄養補給にぴったり' },
+      { id: 'hairtie', name: 'スポーツヘアゴム', price: 900, icon: '🎀', desc: '走ってもズレない可愛いヘアゴム' },
+      { id: 'tea', name: '高級ダージリン紅茶', price: 1500, icon: '☕', desc: '上品な香りのファーストフラッシュ' },
+      { id: 'choco', name: 'ビターチョコレート', price: 1100, icon: '🍫', desc: 'カカオ72%の大人の味わい' }
+    ];
+
+    // 厳選された全問題データ（150問フルセット）
+    const QUESTION_BANK = [
+      {
+        "id": "s1",
+        "heroine": "shiori",
+        "topic": "無機化学・気体",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "実験室で「アンモニア」を発生させて捕集するとき、最も適切な方法はどれでしょう？",
+        "options": ["水上置換法", "下方置換法", "上方置換法", "どの方法でもよい"],
+        "answer": 2,
+        "exp": "アンモニア（NH₃）は水に非常に溶けやすく空気より軽いため、上方置換法で捕集します。",
+        "svg": "<svg viewBox=\"0 0 320 115\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"5\" width=\"300\" height=\"105\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><text x=\"160\" y=\"106\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#475569\">アンモニア (NH3)</text><line x1=\"160\" y1=\"95\" x2=\"160\" y2=\"35\" stroke=\"#3b82f6\" stroke-width=\"3\"/><polygon points=\"154,40 166,40 160,30\" fill=\"#3b82f6\"/><text x=\"160\" y=\"24\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">上方置換法（空気より軽い）</text></svg>"
+      },
+      {
+        "id": "s2",
+        "heroine": "shiori",
+        "topic": "無機化学・非金属",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "塩素（Cl₂）を水に溶かしたときに生じ、漂白・殺菌作用を示す物質はどれでしょう？",
+        "options": ["次亜塩素酸（HClO）", "塩化水素（HCl）", "塩素酸（HClO₃）", "過塩素酸（HClO₄）"],
+        "answer": 0,
+        "exp": "Cl₂ + H₂O ⇄ HCl + HClO の反応で生じる次亜塩素酸（HClO）に強い酸化作用があります。",
+        "svg": "<svg viewBox=\"0 0 320 90\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"80\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><rect x=\"15\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#0ea5e9\" stroke-width=\"1.5\"/><text x=\"60\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">Cl2 + H2O</text><line x1=\"110\" y1=\"45\" x2=\"205\" y2=\"45\" stroke=\"#0ea5e9\" stroke-width=\"2\"/><polygon points=\"200,40 210,45 200,50\" fill=\"#0ea5e9\"/><text x=\"157\" y=\"36\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#0ea5e9\">不均化</text><rect x=\"215\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#0ea5e9\" stroke-width=\"1.5\"/><text x=\"260\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">HCl + HClO</text></svg>"
+      },
+      {
+        "id": "s3",
+        "heroine": "shiori",
+        "topic": "無機化学・酸塩基",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "次の酸のうち、水溶液中で「弱酸」に分類されるものはどれでしょう？",
+        "options": ["塩酸（HCl）", "硝酸（HNO₃）", "硫酸（H₂SO₄）", "フッ化水素酸（HF）"],
+        "answer": 3,
+        "exp": "HCl・HBr・HIは強酸ですが、フッ化水素（HF）だけは水素結合などの影響で弱酸です。"
+      },
+      {
+        "id": "s4",
+        "heroine": "shiori",
+        "topic": "無機化学・気体",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "アンモニア（NH₃）の乾燥剤として適しているものはどれでしょう？",
+        "options": ["濃硫酸", "塩化カルシウム", "ソーダ石灰", "十酸化四リン"],
+        "answer": 2,
+        "exp": "NH₃は塩基性気体なので、塩基性のソーダ石灰（NaOH+CaO）を用います。濃硫酸とは反応します。"
+      },
+      {
+        "id": "s5",
+        "heroine": "shiori",
+        "topic": "無機化学・気体",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "実験室で「塩化水素（HCl）」を捕集する最も適切な方法は？",
+        "options": ["水上置換法", "上方置換法", "下方置換法", "どの方法でもよい"],
+        "answer": 2,
+        "exp": "HClは水に非常に溶けやすく、空気（平均分子量約28.8）より重い（36.5）ため下方置換法です。",
+        "svg": "<svg viewBox=\"0 0 320 115\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"5\" width=\"300\" height=\"105\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><text x=\"160\" y=\"106\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#475569\">塩化水素 (HCl)</text><line x1=\"160\" y1=\"35\" x2=\"160\" y2=\"95\" stroke=\"#ef4444\" stroke-width=\"3\"/><polygon points=\"154,90 166,90 160,100\" fill=\"#ef4444\"/><text x=\"160\" y=\"24\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">下方置換法（空気より重い）</text></svg>"
+      },
+      {
+        "id": "s6",
+        "heroine": "shiori",
+        "topic": "無機化学・気体",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "「水素（H₂）」の捕集法として最も一般的なものはどれ？",
+        "options": ["水上置換法", "上方置換法", "下方置換法", "冷却捕集法"],
+        "answer": 0,
+        "exp": "水素は水にほとんど溶けないため、水上置換法で捕集します。",
+        "svg": "<svg viewBox=\"0 0 320 115\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"5\" width=\"300\" height=\"105\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><text x=\"160\" y=\"106\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#475569\">水素 (H2)</text><rect x=\"110\" y=\"65\" width=\"100\" height=\"35\" fill=\"#bae6fd\" opacity=\"0.7\"/><text x=\"160\" y=\"88\" font-size=\"10\" text-anchor=\"middle\" fill=\"#0369a1\">水</text><text x=\"160\" y=\"24\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">水上置換法（水に溶けにくい）</text></svg>"
+      },
+      {
+        "id": "s7",
+        "heroine": "shiori",
+        "topic": "無機化学・気体",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "「酸素（O₂）」を実験室で発生させるとき、過酸化水素水に加える触媒は？",
+        "options": ["二酸化マンガン（MnO₂）", "酸化銅(II)（CuO）", "鉄（Fe）", "水酸化ナトリウム（NaOH）"],
+        "answer": 0,
+        "exp": "2H₂O₂ → 2H₂O + O₂ の分解反応では MnO₂ を触媒として使います。",
+        "svg": "<svg viewBox=\"0 0 320 90\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"80\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><rect x=\"15\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/><text x=\"60\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">2H2O2</text><line x1=\"110\" y1=\"45\" x2=\"205\" y2=\"45\" stroke=\"#3b82f6\" stroke-width=\"2\"/><polygon points=\"200,40 210,45 200,50\" fill=\"#3b82f6\"/><text x=\"157\" y=\"36\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#3b82f6\">MnO2</text><rect x=\"215\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/><text x=\"260\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">2H2O + O2</text></svg>"
+      },
+      {
+        "id": "s8",
+        "heroine": "shiori",
+        "topic": "無機化学・ハロゲン",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "室温で「赤褐色の液体」であるハロゲン単体はどれ？",
+        "options": ["F₂", "Cl₂", "Br₂", "I₂"],
+        "answer": 2,
+        "exp": "F₂は淡黄色の気体、Cl₂は黄緑色の気体、Br₂は赤褐色の液体、I₂は黒紫色の固体です。",
+        "svg": "<svg viewBox=\"0 0 320 105\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"95\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><circle cx=\"55.0\" cy=\"48\" r=\"22\" fill=\"#fef9c3\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"55.0\" y=\"86\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">F2 淡黄</text><circle cx=\"125.0\" cy=\"48\" r=\"22\" fill=\"#bbf7d0\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"125.0\" y=\"86\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">Cl2 黄緑</text><circle cx=\"195.0\" cy=\"48\" r=\"22\" fill=\"#b45309\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"195.0\" y=\"86\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">Br2 赤褐</text><circle cx=\"265.0\" cy=\"48\" r=\"22\" fill=\"#581c87\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"265.0\" y=\"86\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">I2 黒紫</text></svg>"
+      },
+      {
+        "id": "s9",
+        "heroine": "shiori",
+        "topic": "無機化学・ハロゲン",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "ガラスを溶かす性質があるため、ポリエチレン容器に保存する酸は？",
+        "options": ["塩酸", "フッ化水素酸", "臭化水素酸", "ヨウ化水素酸"],
+        "answer": 1,
+        "exp": "HFはガラスの主成分 SiO₂ と反応して SiF₄ や H₂SiF₆ を生じます。",
+        "svg": "<svg viewBox=\"0 0 320 90\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"80\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><rect x=\"15\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#0ea5e9\" stroke-width=\"1.5\"/><text x=\"60\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">SiO2 + 4HF</text><line x1=\"110\" y1=\"45\" x2=\"205\" y2=\"45\" stroke=\"#0ea5e9\" stroke-width=\"2\"/><polygon points=\"200,40 210,45 200,50\" fill=\"#0ea5e9\"/><text x=\"157\" y=\"36\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#0ea5e9\">ガラス溶解</text><rect x=\"215\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#0ea5e9\" stroke-width=\"1.5\"/><text x=\"260\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">SiF4↑ + 2H2O</text></svg>"
+      },
+      {
+        "id": "s10",
+        "heroine": "shiori",
+        "topic": "無機化学・硫黄",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "硫酸の工業的製法の名前はどれ？",
+        "options": ["接触法", "オストワルト法", "ハーバー・ボッシュ法", "ソルベー法"],
+        "answer": 0,
+        "exp": "接触法では V₂O₅ を触媒として SO₂ を SO₃ に酸化し、濃硫酸に吸収させて発煙硫酸を作ります。",
+        "svg": "<svg viewBox=\"0 0 320 90\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"80\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><rect x=\"15\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/><text x=\"60\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">SO2 + 1/2O2</text><line x1=\"110\" y1=\"45\" x2=\"205\" y2=\"45\" stroke=\"#f59e0b\" stroke-width=\"2\"/><polygon points=\"200,40 210,45 200,50\" fill=\"#f59e0b\"/><text x=\"157\" y=\"36\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#f59e0b\">V2O5</text><rect x=\"215\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/><text x=\"260\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">SO3</text></svg>"
+      },
+      {
+        "id": "s11",
+        "heroine": "shiori",
+        "topic": "無機化学・窒素",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "アンモニアの工業的製法は何法？",
+        "options": ["ハーバー・ボッシュ法", "接触法", "オストワルト法", "電解法"],
+        "answer": 0,
+        "exp": "N₂ + 3H₂ ⇄ 2NH₃。鉄を主成分とする触媒で高温・高圧下で行います。"
+      },
+      {
+        "id": "s12",
+        "heroine": "shiori",
+        "topic": "無機化学・窒素",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "硝酸の工業的製法は何法？",
+        "options": ["オストワルト法", "接触法", "ソルベー法", "バイヤー法"],
+        "answer": 0,
+        "exp": "NH₃を白金（Pt）触媒で酸化してNOにし、NO₂を経てHNO₃を作ります。"
+      },
+      {
+        "id": "s13",
+        "heroine": "shiori",
+        "topic": "無機化学・炭素",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "ダイヤモンドと黒鉛のように、同じ元素からなる単体で性質が異なるものを何という？",
+        "options": ["同素体", "同位体", "異性体", "共重合体"],
+        "answer": 0,
+        "exp": "同素体（Allotrope）の代表例はS, C, O, P（スコップ）です。"
+      },
+      {
+        "id": "s14",
+        "heroine": "shiori",
+        "topic": "無機化学・酸塩基",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "強酸と弱塩基からなる塩の水溶液は何性を示す？",
+        "options": ["酸性", "塩基性", "中性", "両性"],
+        "answer": 0,
+        "exp": "例：NH₄Cl は強酸HClと弱塩基NH₃の塩なので弱酸性を示します。"
+      },
+      {
+        "id": "s15",
+        "heroine": "shiori",
+        "topic": "無機化学・酸塩基",
+        "intro": "一緒にこの問題、確認してみましょうか。",
+        "q": "弱酸と強塩基からなる塩の水溶液は何性を示す？",
+        "options": ["塩基性", "酸性", "中性", "強酸性"],
+        "answer": 0,
+        "exp": "例：CH₃COONa や Na₂CO₃ の水溶液は弱塩基性を示します。"
+      },
+      {
+        "id": "s16",
+        "heroine": "shiori",
+        "topic": "図表特訓・気体発生",
+        "intro": "スライドの図表から確認しましょうね。キップの装置の条件、覚えていますか？",
+        "q": "キップの装置が使える気体発生反応の条件として正しいものは？",
+        "options": ["固体＋液体→気体で、加熱が不要なもの", "固体どうしを混ぜて加熱するもの", "液体どうしを加熱するもの", "気体どうしを反応させるもの"],
+        "answer": 0,
+        "exp": "キップの装置は固体と液体から常温で気体が発生する反応に使い、コックを閉じるだけで反応を止められます。",
+        "svg": "<svg viewBox=\"0 0 320 90\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"8\" y=\"6\" width=\"304\" height=\"78\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/><text x=\"160\" y=\"24\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#3b82f6\">キップの装置の条件</text><text x=\"160\" y=\"42\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">固体 ＋ 液体 → 気体（加熱不要）</text><text x=\"160\" y=\"60\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">コックの開閉で反応を止められる</text></svg>"
+      },
+      {
+        "id": "s17",
+        "heroine": "shiori",
+        "topic": "図表特訓・性質",
+        "intro": "水酸化ナトリウムの粒を置いておくと、ベタッと溶けてしまいますよね。",
+        "q": "水酸化ナトリウム（NaOH）が空気中の水蒸気を吸収して自ら溶ける現象を何という？",
+        "options": ["潮解（ちょうかい）", "風解（ふうかい）", "昇華", "凝縮"],
+        "answer": 0,
+        "exp": "空気中の水分を吸って溶けるのが『潮解』（NaOHやCaCl₂など）です。",
+        "svg": "<svg viewBox=\"0 0 320 96\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"86\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><text x=\"160\" y=\"22\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">潮解 と 風解</text><rect x=\"18\" y=\"32\" width=\"132\" height=\"50\" rx=\"6\" fill=\"#0ea5e9\" opacity=\"0.2\" stroke=\"#0ea5e9\" stroke-width=\"1.5\"/><text x=\"84\" y=\"52\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">潮解</text><text x=\"84\" y=\"70\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#334155\">NaOH：水分を吸って溶ける</text><rect x=\"170\" y=\"32\" width=\"132\" height=\"50\" rx=\"6\" fill=\"#f59e0b\" opacity=\"0.2\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/><text x=\"236\" y=\"52\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">風解</text><text x=\"236\" y=\"70\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#334155\">Na₂CO₃・10H₂O：水和水が失われる</text></svg>"
+      },
+      {
+        "id": "s18",
+        "heroine": "shiori",
+        "topic": "図表特訓・中和滴定",
+        "intro": "ガラス器具の準備、ミスしやすいところなのでしっかり確認しましょう！",
+        "q": "中和滴定で、使用する前に『共洗い』が**必要**なガラス器具の組み合わせは？",
+        "options": ["ホールピペット と ビュレット", "メスフラスコ と コニカルビーカー", "メスフラスコ と ビュレット", "ホールピペット と コニカルビーカー"],
+        "answer": 0,
+        "exp": "濃度を薄めてはいけない『ホールピペット・ビュレット』は共洗いが必要です。『メスフラスコ・コニカルビーカー』は水で濡れたままでOKです。",
+        "svg": "<svg viewBox=\"0 0 320 96\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"86\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><text x=\"160\" y=\"22\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">中和滴定の器具</text><rect x=\"18\" y=\"32\" width=\"132\" height=\"50\" rx=\"6\" fill=\"#ef4444\" opacity=\"0.2\" stroke=\"#ef4444\" stroke-width=\"1.5\"/><text x=\"84\" y=\"52\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">共洗いが必要</text><text x=\"84\" y=\"70\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#334155\">ホールピペット / ビュレット</text><rect x=\"170\" y=\"32\" width=\"132\" height=\"50\" rx=\"6\" fill=\"#10b981\" opacity=\"0.2\" stroke=\"#10b981\" stroke-width=\"1.5\"/><text x=\"236\" y=\"52\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">水で濡れたままOK</text><text x=\"236\" y=\"70\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#334155\">メスフラスコ / コニカルビーカー</text></svg>"
+      },
+      {
+        "id": "s19",
+        "heroine": "shiori",
+        "topic": "図表特訓・結晶",
+        "intro": "石英や砂の主成分ですね。",
+        "q": "二酸化ケイ素（SiO₂）はどの結晶分類に当てはまる？",
+        "options": ["共有結合の結晶", "イオン結晶", "分子結晶", "金属結晶"],
+        "answer": 0,
+        "exp": "SiO₂（石英・水晶）やダイヤモンド、黒鉛、Siは『共有結合の結晶』で非常に硬く融点が高いです。"
+      },
+      {
+        "id": "s20",
+        "heroine": "shiori",
+        "topic": "図表特訓・リン",
+        "intro": "黄リンの保存方法、安全のためにとても大切ですよね。",
+        "q": "黄リン（P₄）は自然発火しやすいため、何の中で保存する？",
+        "options": ["水の中", "石油（灯油）の中", "エタノールの中", "空気中"],
+        "answer": 0,
+        "exp": "黄リン（P₄）は水の中、アルカリ金属（Na・Kなど）は石油（灯油）の中で保存します。",
+        "svg": "<svg viewBox=\"0 0 320 96\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"86\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><text x=\"160\" y=\"22\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">保存方法の比較</text><rect x=\"18\" y=\"32\" width=\"132\" height=\"50\" rx=\"6\" fill=\"#3b82f6\" opacity=\"0.2\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/><text x=\"84\" y=\"52\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">黄リン（P₄）</text><text x=\"84\" y=\"70\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#334155\">水の中（自然発火防止）</text><rect x=\"170\" y=\"32\" width=\"132\" height=\"50\" rx=\"6\" fill=\"#f59e0b\" opacity=\"0.2\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/><text x=\"236\" y=\"52\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">Na・K（アルカリ金属）</text><text x=\"236\" y=\"70\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#334155\">石油・灯油の中</text></svg>"
+      },
+      {
+        "id": "m1",
+        "heroine": "milk",
+        "topic": "有機化学・官能基",
+        "intro": "みるくと一緒に解きましょ〜♪",
+        "q": "酢酸とエタノールを濃硫酸とともに加熱したときに生じる、果実臭をもつ化合物は？",
+        "options": ["ジエチルエーテル", "酢酸エチル", "アセトン", "アセトアルデヒド"],
+        "answer": 1,
+        "exp": "エステル化により生じる酢酸エチルは果実のような芳香をもちます。",
+        "svg": "<svg viewBox=\"0 0 320 90\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"80\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><rect x=\"15\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#ec4899\" stroke-width=\"1.5\"/><text x=\"60\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">酢酸 + エタノール</text><line x1=\"110\" y1=\"45\" x2=\"205\" y2=\"45\" stroke=\"#ec4899\" stroke-width=\"2\"/><polygon points=\"200,40 210,45 200,50\" fill=\"#ec4899\"/><text x=\"157\" y=\"36\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#ec4899\">濃硫酸・加熱</text><rect x=\"215\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#ec4899\" stroke-width=\"1.5\"/><text x=\"260\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">酢酸エチル + H2O</text></svg>"
+      },
+      {
+        "id": "m2",
+        "heroine": "milk",
+        "topic": "有機化学・脂肪族",
+        "intro": "みるくと一緒に解きましょ〜♪",
+        "q": "アンモニア性硝酸銀水溶液を加えて温めると「銀鏡反応」を示すものは？",
+        "options": ["エタノール", "アセトン", "ホルムアルデヒド", "酢酸"],
+        "answer": 2,
+        "exp": "銀鏡反応はアルデヒド基（-CHO）をもつ還元性物質が示します。",
+        "svg": "<svg viewBox=\"0 0 320 100\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"5\" width=\"300\" height=\"90\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><rect x=\"138\" y=\"15\" width=\"44\" height=\"62\" rx=\"10\" fill=\"#e0f2fe\" stroke=\"#64748b\" stroke-width=\"2\"/><rect x=\"140\" y=\"50\" width=\"40\" height=\"25\" rx=\"6\" fill=\"#cbd5e1\"/><text x=\"160\" y=\"89\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">銀鏡反応（Ag析出）</text></svg>"
+      },
+      {
+        "id": "m3",
+        "heroine": "milk",
+        "topic": "有機化学・アルカン",
+        "intro": "みるくと一緒に解きましょ〜♪",
+        "q": "メタン（CH₄）の立体構造として正しいものは？",
+        "options": ["正四面体形", "平面三角形", "直線形", "正八面体形"],
+        "answer": 0,
+        "exp": "炭素の4つの単結合は正四面体の頂点方向（結合角約109.5°）を向いています。"
+      },
+      {
+        "id": "m4",
+        "heroine": "milk",
+        "topic": "有機化学・アルケン",
+        "intro": "みるくと一緒に解きましょ〜♪",
+        "q": "エチレン（C₂H₄）に臭素水を加えると、臭素の赤褐色はどうなる？",
+        "options": ["脱色される", "青紫色になる", "黄色沈殿が出る", "変化しない"],
+        "answer": 0,
+        "exp": "二重結合への臭素の付加反応により、1,2-ジブロモエタンが生じて脱色されます。",
+        "svg": "<svg viewBox=\"0 0 320 90\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"80\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><rect x=\"15\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"60\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">C2H4 + Br2</text><line x1=\"110\" y1=\"45\" x2=\"205\" y2=\"45\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"200,40 210,45 200,50\" fill=\"#b45309\"/><text x=\"157\" y=\"36\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#b45309\">付加反応</text><rect x=\"215\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"260\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">C2H4Br2（無色）</text></svg>"
+      },
+      {
+        "id": "m5",
+        "heroine": "milk",
+        "topic": "有機化学・アルコール",
+        "intro": "みるくと一緒に解きましょ〜♪",
+        "q": "第一級アルコールを酸化すると、順に何ができる？",
+        "options": ["アルデヒド→カルボン酸", "ケトン→カルボン酸", "エステル→エーテル", "アルカン→アルケン"],
+        "answer": 0,
+        "exp": "例：エタノール → アセトアルデヒド → 酢酸 の順に酸化されます。",
+        "svg": "<svg viewBox=\"0 0 320 90\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"80\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><rect x=\"15\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#ec4899\" stroke-width=\"1.5\"/><text x=\"60\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">1級アルコール</text><line x1=\"110\" y1=\"45\" x2=\"205\" y2=\"45\" stroke=\"#ec4899\" stroke-width=\"2\"/><polygon points=\"200,40 210,45 200,50\" fill=\"#ec4899\"/><text x=\"157\" y=\"36\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#ec4899\">酸化</text><rect x=\"215\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#ec4899\" stroke-width=\"1.5\"/><text x=\"260\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">アルデヒド→カルボン酸</text></svg>"
+      },
+      {
+        "id": "m6",
+        "heroine": "milk",
+        "topic": "有機化学・検出",
+        "intro": "みるくと一緒に解きましょ〜♪",
+        "q": "ヨードホルム反応で生じる黄色沈殿の化学式は？",
+        "options": ["CHI₃", "CHCl₃", "CHBr₃", "CH₄"],
+        "answer": 0,
+        "exp": "ヨードホルム（CHI₃）は特異臭のある黄色結晶です。",
+        "svg": "<svg viewBox=\"0 0 320 100\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"5\" width=\"300\" height=\"90\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><rect x=\"138\" y=\"15\" width=\"44\" height=\"62\" rx=\"10\" fill=\"#e0f2fe\" stroke=\"#64748b\" stroke-width=\"2\"/><rect x=\"140\" y=\"50\" width=\"40\" height=\"25\" rx=\"6\" fill=\"#fde047\"/><text x=\"160\" y=\"89\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">CHI3 黄色沈殿</text></svg>"
+      },
+      {
+        "id": "m7",
+        "heroine": "milk",
+        "topic": "有機化学・エステル",
+        "intro": "みるくと一緒に解きましょ〜♪",
+        "q": "エステルを強塩基（NaOH等）で加水分解する反応を何という？",
+        "options": ["けん化", "エステル化", "付加重合", "縮合"],
+        "answer": 0,
+        "exp": "油脂のけん化によりグリセリンとセッケン（高級脂肪酸ナトリウム）が得られます。",
+        "svg": "<svg viewBox=\"0 0 320 90\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"80\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><rect x=\"15\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#f43f5e\" stroke-width=\"1.5\"/><text x=\"60\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">油脂 + 3NaOH</text><line x1=\"110\" y1=\"45\" x2=\"205\" y2=\"45\" stroke=\"#f43f5e\" stroke-width=\"2\"/><polygon points=\"200,40 210,45 200,50\" fill=\"#f43f5e\"/><text x=\"157\" y=\"36\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#f43f5e\">けん化</text><rect x=\"215\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#f43f5e\" stroke-width=\"1.5\"/><text x=\"260\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">グリセリン + 3セッケン</text></svg>"
+      },
+      {
+        "id": "m8",
+        "heroine": "milk",
+        "topic": "図表特訓・分子間力",
+        "intro": "分子どうしの仲良しパワー（分子間力）を比べましょ〜♪",
+        "q": "分子間力の大小の一般的な順序として正しいものは？",
+        "options": ["水素結合 ＞ 極性分子 ＞ 無極性分子", "無極性分子 ＞ 極性分子 ＞ 水素結合", "極性分子 ＞ 水素結合 ＞ 無極性分子", "すべて同じ"],
+        "answer": 0,
+        "exp": "F・O・Nに結合したHが関わる『水素結合』が最も強く、次いで極性分子間力、無極性分子（ファンデルワールス力）の順です。",
+        "svg": "<svg viewBox=\"0 0 320 114\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"104\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><text x=\"160\" y=\"22\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#ec4899\">分子間力の強さ</text><text x=\"16\" y=\"45\" font-size=\"10\" font-weight=\"bold\" fill=\"#1e293b\">水素結合(H₂O等)</text><rect x=\"108\" y=\"34\" width=\"180\" height=\"14\" rx=\"4\" fill=\"#ec4899\"/><text x=\"16\" y=\"69\" font-size=\"10\" font-weight=\"bold\" fill=\"#1e293b\">極性分子(HCl等)</text><rect x=\"108\" y=\"58\" width=\"104\" height=\"14\" rx=\"4\" fill=\"#f59e0b\"/><text x=\"16\" y=\"93\" font-size=\"10\" font-weight=\"bold\" fill=\"#1e293b\">無極性(CH₄等)</text><rect x=\"108\" y=\"82\" width=\"47\" height=\"14\" rx=\"4\" fill=\"#94a3b8\"/></svg>"
+      },
+      {
+        "id": "m9",
+        "heroine": "milk",
+        "topic": "図表特訓・環境",
+        "intro": "地球温暖化クイズだよ〜！CO₂よりすごい気体があるの！",
+        "q": "二酸化炭素の約21倍の温室効果をもつ気体はどれ？",
+        "options": ["メタン（CH₄）", "窒素（N₂）", "アルゴン（Ar）", "水素（H₂）"],
+        "answer": 0,
+        "exp": "メタン（CH₄）は強力な温室効果ガスです。海底や永久凍土には『メタンハイドレート』として存在しています。"
+      },
+      {
+        "id": "m10",
+        "heroine": "milk",
+        "topic": "図表特訓・農業と化学",
+        "intro": "お花や野菜が元気に育つための3大栄養素〜！",
+        "q": "農業における『肥料の3要素（3元素）』の組み合わせは？",
+        "options": ["窒素(N)・リン(P)・カリウム(K)", "炭素(C)・水素(H)・酸素(O)", "鉄(Fe)・銅(Cu)・亜鉛(Zn)", "ナトリウム(Na)・カルシウム(Ca)・マグネシウム(Mg)"],
+        "answer": 0,
+        "exp": "葉肥えの窒素(N)、実肥えのリン(P)、根肥えのカリウム(K)が肥料の3要素です。",
+        "svg": "<svg viewBox=\"0 0 320 85\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"8\" y=\"6\" width=\"304\" height=\"73\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#10b981\" stroke-width=\"1.5\"/><text x=\"160\" y=\"24\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#10b981\">肥料の3要素</text><text x=\"160\" y=\"42\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">N（窒素） ／ P（リン） ／ K（カリウム）</text></svg>"
+      },
+      {
+        "id": "h1",
+        "heroine": "hina",
+        "topic": "無機化学・炎色反応",
+        "intro": "よし、この問題バッチリ決めようじゃん！",
+        "q": "「カリウム（K）」の化合物を炎の中に入れたとき、何色の炎になる？",
+        "options": ["黄色", "赤紫色", "緑色", "赤色"],
+        "answer": 1,
+        "exp": "リアカー(Li赤)無き(Na黄)K村(K赤紫)動力(Cu青緑)...",
+        "svg": "<svg viewBox=\"0 0 320 105\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"95\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><circle cx=\"55.0\" cy=\"48\" r=\"22\" fill=\"#ef4444\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"55.0\" y=\"86\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">Li 赤</text><circle cx=\"125.0\" cy=\"48\" r=\"22\" fill=\"#eab308\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"125.0\" y=\"86\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">Na 黄</text><circle cx=\"195.0\" cy=\"48\" r=\"22\" fill=\"#a855f7\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"195.0\" y=\"86\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">K 赤紫</text><circle cx=\"265.0\" cy=\"48\" r=\"22\" fill=\"#06b6d4\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"265.0\" y=\"86\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">Cu 青緑</text></svg>"
+      },
+      {
+        "id": "h2",
+        "heroine": "hina",
+        "topic": "無機化学・沈殿",
+        "intro": "よし、この問題バッチリ決めようじゃん！",
+        "q": "Cu²⁺を含む水溶液に過剰のアンモニア水を加えると何色の溶液になる？",
+        "options": ["深青色", "白色", "赤褐色", "黄色"],
+        "answer": 0,
+        "exp": "テトラアンミン銅(II)イオン [Cu(NH₃)₄]²⁺ が生じ、深青色になります。",
+        "svg": "<svg viewBox=\"0 0 320 100\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"5\" width=\"300\" height=\"90\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><rect x=\"138\" y=\"15\" width=\"44\" height=\"62\" rx=\"10\" fill=\"#e0f2fe\" stroke=\"#64748b\" stroke-width=\"2\"/><rect x=\"140\" y=\"50\" width=\"40\" height=\"25\" rx=\"6\" fill=\"#1d4ed8\"/><text x=\"160\" y=\"89\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">[Cu(NH3)4]2+ 深青色</text></svg>"
+      },
+      {
+        "id": "h3",
+        "heroine": "hina",
+        "topic": "無機化学・両性金属",
+        "intro": "よし、この問題バッチリ決めようじゃん！",
+        "q": "強酸にも強塩基にも溶けて水素を発生する「両性元素」の組み合わせは？",
+        "options": ["Fe と Cu", "Al と Zn", "Na と K", "Ag と Pt"],
+        "answer": 1,
+        "exp": "両性元素は「ああ(Al)す(Sn)ん(Zn)なり(Pb)」の4つです。"
+      },
+      {
+        "id": "h4",
+        "heroine": "hina",
+        "topic": "無機化学・工業的製法",
+        "intro": "よし、この問題バッチリ決めようじゃん！",
+        "q": "炭酸ナトリウム（Na₂CO₃）の工業的製法は何法？",
+        "options": ["ソルベー法（アンモニアソーダ法）", "接触法", "オストワルト法", "ハーバー・ボッシュ法"],
+        "answer": 0,
+        "exp": "NaCl・NH₃・CO₂・H₂OからNaHCO₃を沈殿させ、熱分解してNa₂CO₃を得ます。"
+      },
+      {
+        "id": "h5",
+        "heroine": "hina",
+        "topic": "無機化学・工業的製法",
+        "intro": "よし、この問題バッチリ決めようじゃん！",
+        "q": "アルミニウムの工業的製法（融解塩電解）の名前は？",
+        "options": ["ホール・エルー法", "バイヤー法", "接触法", "テルミット法"],
+        "answer": 0,
+        "exp": "氷晶石（Na₃AlF₆）にアルミナ（Al₂O₃）を溶かして電気分解します。"
+      },
+      {
+        "id": "h6",
+        "heroine": "hina",
+        "topic": "図表特訓・地殻",
+        "intro": "地球の地面に多い元素ランキング！これ鉄板だぞ！",
+        "q": "地殻中の元素で質量割合が多い順（上位4つ）はどれ？",
+        "options": ["O ＞ Si ＞ Al ＞ Fe", "Si ＞ O ＞ Fe ＞ Al", "Fe ＞ O ＞ Si ＞ Al", "O ＞ Al ＞ Si ＞ Fe"],
+        "answer": 0,
+        "exp": "『お(O)し(Si)あ(Al)る(Fe)け(Ca)…』で覚えよう！酸素・ケイ素・アルミニウム・鉄の順です。",
+        "svg": "<svg viewBox=\"0 0 320 138\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"128\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><text x=\"160\" y=\"22\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#f97316\">地殻中の元素（多い順）</text><text x=\"16\" y=\"45\" font-size=\"10\" font-weight=\"bold\" fill=\"#1e293b\">O（酸素）</text><rect x=\"108\" y=\"34\" width=\"180\" height=\"14\" rx=\"4\" fill=\"#3b82f6\"/><text x=\"16\" y=\"69\" font-size=\"10\" font-weight=\"bold\" fill=\"#1e293b\">Si（ケイ素）</text><rect x=\"108\" y=\"58\" width=\"117\" height=\"14\" rx=\"4\" fill=\"#f59e0b\"/><text x=\"16\" y=\"93\" font-size=\"10\" font-weight=\"bold\" fill=\"#1e293b\">Al（アルミ）</text><rect x=\"108\" y=\"82\" width=\"49\" height=\"14\" rx=\"4\" fill=\"#94a3b8\"/><text x=\"16\" y=\"117\" font-size=\"10\" font-weight=\"bold\" fill=\"#1e293b\">Fe（鉄）</text><rect x=\"108\" y=\"106\" width=\"34\" height=\"14\" rx=\"4\" fill=\"#ea580c\"/></svg>"
+      },
+      {
+        "id": "h7",
+        "heroine": "hina",
+        "topic": "図表特訓・金属",
+        "intro": "トタンとブリキ、どっちがどっちか一瞬で答えられるか〜？",
+        "q": "鉄（Fe）に『亜鉛（Zn）』をめっきしたもの（トタン）と『スズ（Sn）』をめっきしたもの（ブリキ）の正しい組み合わせは？",
+        "options": ["トタン：Znめっき ／ ブリキ：Snめっき", "トタン：Snめっき ／ ブリキ：Znめっき", "トタン：Cuめっき ／ ブリキ：Znめっき", "どちらもAlめっき"],
+        "answer": 0,
+        "exp": "イオン化傾向は Zn ＞ Fe ＞ Sn。トタンは傷がついてもZnが先に溶けてFeを守ります（犠牲防食）。",
+        "svg": "<svg viewBox=\"0 0 320 96\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"86\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><text x=\"160\" y=\"22\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">トタン と ブリキ</text><rect x=\"18\" y=\"32\" width=\"132\" height=\"50\" rx=\"6\" fill=\"#3b82f6\" opacity=\"0.2\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/><text x=\"84\" y=\"52\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">トタン</text><text x=\"84\" y=\"70\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#334155\">Fe に Zn めっき（傷に強い）</text><rect x=\"170\" y=\"32\" width=\"132\" height=\"50\" rx=\"6\" fill=\"#f59e0b\" opacity=\"0.2\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/><text x=\"236\" y=\"52\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">ブリキ</text><text x=\"236\" y=\"70\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#334155\">Fe に Sn めっき（光沢あり）</text></svg>"
+      },
+      {
+        "id": "h8",
+        "heroine": "hina",
+        "topic": "図表特訓・王水",
+        "intro": "金（Au）や白金（Pt）も溶かす最強の混合液だぞ！",
+        "q": "金（Au）を溶かす『王水』の混合比（体積比）はどれ？",
+        "options": ["濃硝酸 1 ： 濃塩酸 3", "濃硝酸 3 ： 濃塩酸 1", "濃硫酸 1 ： 濃塩酸 3", "濃硫酸 1 ： 濃硝酸 1"],
+        "answer": 0,
+        "exp": "王水は『濃硝酸 1 ： 濃塩酸 3』の混合物です。比率が逆にならないよう注意！",
+        "svg": "<svg viewBox=\"0 0 320 85\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"8\" y=\"6\" width=\"304\" height=\"73\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#eab308\" stroke-width=\"1.5\"/><text x=\"160\" y=\"24\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#eab308\">王水の体積比</text><text x=\"160\" y=\"42\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">濃硝酸 (HNO₃) ： 濃塩酸 (HCl) ＝ 1 ： 3</text></svg>"
+      },
+      {
+        "id": "h9",
+        "heroine": "hina",
+        "topic": "図表特訓・工業",
+        "intro": "アルミニウムの融解塩電解、融点を下げる工夫がポイントだ！",
+        "q": "ホール・エルー法でアルミナ（Al₂O₃）の融点を下げるために加える物質は？",
+        "options": ["氷晶石（Na₃AlF₆）", "塩化ナトリウム（NaCl）", "炭酸カルシウム（CaCO₃）", "濃硫酸（H₂SO₄）"],
+        "answer": 0,
+        "exp": "Al₂O₃の融点は2000℃以上ですが、氷晶石に溶かすことで約950℃で融解塩電解できます。"
+      },
+      {
+        "id": "h10",
+        "heroine": "hina",
+        "topic": "図表特訓・工業",
+        "intro": "食塩水の電気分解で作る工業的製法！",
+        "q": "食塩水を電気分解して水酸化ナトリウム（NaOH）を得る現代の工業的製法は？",
+        "options": ["イオン交換膜法", "接触法", "オストワルト法", "ソルベー法"],
+        "answer": 0,
+        "exp": "陽イオン交換膜でNa⁺だけを通し、高純度のNaOHとCl₂・H₂を得ます。"
+      },
+      {
+        "id": "r1",
+        "heroine": "rin",
+        "topic": "有機化学・芳香族",
+        "intro": "ちゃんと復習しているなら、これくらい解けるはずよね？",
+        "q": "ベンゼン（C₆H₆）の炭素原子間の結合について、正しい記述は？",
+        "options": ["単結合と二重結合が交互に固定されている", "すべて三重結合である", "単結合と二重結合の中間の性質で、6つとも同じ長さ", "立体的にいす型の構造をとっている"],
+        "answer": 2,
+        "exp": "ベンゼンは正六角形の平面構造で、6つの炭素間結合はすべて同じ長さです。",
+        "svg": "<svg viewBox=\"0 0 320 115\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"5\" width=\"300\" height=\"105\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><polygon points=\"160,20 190,37 190,71 160,88 130,71 130,37\" fill=\"none\" stroke=\"#1e293b\" stroke-width=\"2.5\"/><circle cx=\"160\" cy=\"54\" r=\"18\" fill=\"none\" stroke=\"#6366f1\" stroke-width=\"2\" stroke-dasharray=\"4 2\"/><text x=\"160\" y=\"103\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">ベンゼン環（C6H6）</text></svg>"
+      },
+      {
+        "id": "r2",
+        "heroine": "rin",
+        "topic": "有機化学・芳香族",
+        "intro": "ちゃんと復習しているなら、これくらい解けるはずよね？",
+        "q": "フェノールの水溶液に「塩化鉄(III)水溶液」を加えると何色に呈色する？",
+        "options": ["青紫色〜赤紫色", "黄色", "深青色", "黒褐色"],
+        "answer": 0,
+        "exp": "フェノール性ヒドロキシ基をもつ化合物は塩化鉄(III)水溶液で呈色します。",
+        "svg": "<svg viewBox=\"0 0 320 100\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"5\" width=\"300\" height=\"90\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><rect x=\"138\" y=\"15\" width=\"44\" height=\"62\" rx=\"10\" fill=\"#e0f2fe\" stroke=\"#64748b\" stroke-width=\"2\"/><rect x=\"140\" y=\"50\" width=\"40\" height=\"25\" rx=\"6\" fill=\"#7e22ce\"/><text x=\"160\" y=\"89\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">FeCl3 呈色：青紫色</text></svg>"
+      },
+      {
+        "id": "r3",
+        "heroine": "rin",
+        "topic": "有機化学・天然有機",
+        "intro": "ちゃんと復習しているなら、これくらい解けるはずよね？",
+        "q": "アミノ酸がペプチド結合で多数つながるときに脱離する分子は？",
+        "options": ["二酸化炭素（CO₂）", "水素（H₂）", "水（H₂O）", "アンモニア（NH₃）"],
+        "answer": 2,
+        "exp": "カルボキシ基とアミノ基から水（H₂O）が1分子とれる縮合重合です。",
+        "svg": "<svg viewBox=\"0 0 320 90\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"80\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><rect x=\"15\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#6366f1\" stroke-width=\"1.5\"/><text x=\"60\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">-COOH + H2N-</text><line x1=\"110\" y1=\"45\" x2=\"205\" y2=\"45\" stroke=\"#6366f1\" stroke-width=\"2\"/><polygon points=\"200,40 210,45 200,50\" fill=\"#6366f1\"/><text x=\"157\" y=\"36\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#6366f1\">縮合</text><rect x=\"215\" y=\"25\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fff\" stroke=\"#6366f1\" stroke-width=\"1.5\"/><text x=\"260\" y=\"49\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">-CONH- + H2O</text></svg>"
+      },
+      {
+        "id": "r4",
+        "heroine": "rin",
+        "topic": "有機化学・糖類",
+        "intro": "ちゃんと復習しているなら、これくらい解けるはずよね？",
+        "q": "デンプン水溶液にヨウ素液を加えると何色になる？",
+        "options": ["青紫色", "赤褐色", "黄色", "緑色"],
+        "answer": 0,
+        "exp": "アミロースのらせん構造内部にヨウ素分子が入り込んで青紫色になります。"
+      },
+      {
+        "id": "r5",
+        "heroine": "rin",
+        "topic": "有機化学・タンパク質",
+        "intro": "ちゃんと復習しているなら、これくらい解けるはずよね？",
+        "q": "タンパク質の検出反応で、濃硝酸を加えて加熱すると黄色になる反応は？",
+        "options": ["キサントプロテイン反応", "ビウレット反応", "ニンヒドリン反応", "銀鏡反応"],
+        "answer": 0,
+        "exp": "ベンゼン環をもつ芳香族アミノ酸（チロシン等）が含まれると陽性です。"
+      },
+      {
+        "id": "r6",
+        "heroine": "rin",
+        "topic": "図表特訓・樹脂",
+        "intro": "合成樹脂の分類は整理しておかないと本番で落とすわよ。",
+        "q": "加熱すると硬くなり、立体網目状構造をもつ『熱硬化性樹脂』の組み合わせは？",
+        "options": ["フェノール樹脂・尿素樹脂・メラミン樹脂", "ポリエチレン・ポリ塩化ビニル・ポリスチレン", "ポリプロピレン・PET・ナイロン", "ポリ酢酸ビニル・ビニロン"],
+        "answer": 0,
+        "exp": "鎖状構造で加熱すると軟化する『熱可塑性樹脂』と、立体網目状構造で硬くなる『熱硬化性樹脂』を区別しましょう。",
+        "svg": "<svg viewBox=\"0 0 320 96\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"86\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><text x=\"160\" y=\"22\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">樹脂の分類</text><rect x=\"18\" y=\"32\" width=\"132\" height=\"50\" rx=\"6\" fill=\"#3b82f6\" opacity=\"0.2\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/><text x=\"84\" y=\"52\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">熱可塑性樹脂</text><text x=\"84\" y=\"70\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#334155\">鎖状：加熱で軟化（PE/PVC等）</text><rect x=\"170\" y=\"32\" width=\"132\" height=\"50\" rx=\"6\" fill=\"#ef4444\" opacity=\"0.2\" stroke=\"#ef4444\" stroke-width=\"1.5\"/><text x=\"236\" y=\"52\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">熱硬化性樹脂</text><text x=\"236\" y=\"70\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#334155\">網目状：加熱で硬化（フェノール/尿素/メラミン）</text></svg>"
+      },
+      {
+        "id": "r7",
+        "heroine": "rin",
+        "topic": "図表特訓・化学平衡",
+        "intro": "平衡定数の式、うっかり余計なものを入れないことね。",
+        "q": "C(黒鉛) + H₂O(気) ⇄ CO(気) + H₂(気) の平衡定数Kの式に含め**ない**物質は？",
+        "options": ["C(黒鉛)（固体）", "H₂O(気)", "CO(気)", "H₂(気)"],
+        "answer": 0,
+        "exp": "固体や純粋な液体の濃度は一定とみなすため、平衡定数Kの式には代入しません。",
+        "svg": "<svg viewBox=\"0 0 320 90\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"8\" y=\"6\" width=\"304\" height=\"78\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#6366f1\" stroke-width=\"1.5\"/><text x=\"160\" y=\"24\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#6366f1\">平衡定数のルール</text><text x=\"160\" y=\"42\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">K = [CO][H₂] / [H₂O]</text><text x=\"160\" y=\"60\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">※固体 C(黒鉛) は代入しない！</text></svg>"
+      },
+      {
+        "id": "r8",
+        "heroine": "rin",
+        "topic": "図表特訓・溶解度積",
+        "intro": "溶解度積 Ksp の判断基準、基本中の基本よ。",
+        "q": "Ag⁺とCl⁻を混ぜた直後に [Ag⁺][Cl⁻] ＞ Ksp となったとき、どうなる？",
+        "options": ["AgClが沈殿し、上澄み液では [Ag⁺][Cl⁻] ＝ Ksp になる", "沈殿はまったく生じない", "すべてのAg⁺が気体になる", "Kspが2倍になる"],
+        "answer": 0,
+        "exp": "溶解度積を超えると沈殿が生じ、平衡に達した上澄み液では [Ag⁺][Cl⁻] ＝ Ksp が成り立ちます。",
+        "svg": "<svg viewBox=\"0 0 320 96\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"86\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><text x=\"160\" y=\"22\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">Ksp の判定</text><rect x=\"18\" y=\"32\" width=\"132\" height=\"50\" rx=\"6\" fill=\"#ef4444\" opacity=\"0.2\" stroke=\"#ef4444\" stroke-width=\"1.5\"/><text x=\"84\" y=\"52\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">[Ag⁺][Cl⁻] ＞ Ksp</text><text x=\"84\" y=\"70\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#334155\">沈殿が生じる</text><rect x=\"170\" y=\"32\" width=\"132\" height=\"50\" rx=\"6\" fill=\"#10b981\" opacity=\"0.2\" stroke=\"#10b981\" stroke-width=\"1.5\"/><text x=\"236\" y=\"52\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">[Ag⁺][Cl⁻] ＜ Ksp</text><text x=\"236\" y=\"70\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#334155\">沈殿しない（そのまま）</text></svg>"
+      },
+      {
+        "id": "r9",
+        "heroine": "rin",
+        "topic": "図表特訓・触媒",
+        "intro": "工業的製法と触媒の組み合わせ、ここで完璧にしなさい。",
+        "q": "『接触法（硫酸）』と『オストワルト法（硝酸）』で使われる触媒の組み合わせは？",
+        "options": ["接触法：V₂O₅ ／ オストワルト法：Pt", "接触法：Pt ／ オストワルト法：V₂O₅", "接触法：Fe ／ オストワルト法：MnO₂", "どちらもCu"],
+        "answer": 0,
+        "exp": "ハーバー・ボッシュ法はFe、接触法はV₂O₅（酸化バナジウム(V)）、オストワルト法はPt（白金）です。",
+        "svg": "<svg viewBox=\"0 0 320 108\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"8\" y=\"6\" width=\"304\" height=\"96\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#6366f1\" stroke-width=\"1.5\"/><text x=\"160\" y=\"24\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#6366f1\">有名な工業的製法の触媒</text><text x=\"160\" y=\"42\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">ハーバー・ボッシュ法：Fe（鉄）</text><text x=\"160\" y=\"60\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">接触法（硫酸）：V₂O₅</text><text x=\"160\" y=\"78\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">オストワルト法（硝酸）：Pt（白金）</text></svg>"
+      },
+      {
+        "id": "r10",
+        "heroine": "rin",
+        "topic": "図表特訓・反応熱",
+        "intro": "符号のミスだけは絶対許さないわよ。",
+        "q": "N₂ + 3H₂ ⇄ 2NH₃  ΔH ＝ －92 kJ のように、ΔHが負の値（－）の反応は何反応？",
+        "options": ["発熱反応", "吸熱反応", "中立反応", "光反応"],
+        "answer": 0,
+        "exp": "エンタルピー変化ΔHが負なら発熱反応、正（＋57.2 kJなど）なら吸熱反応です。",
+        "svg": "<svg viewBox=\"0 0 320 96\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"86\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><text x=\"160\" y=\"22\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">ΔH の符号</text><rect x=\"18\" y=\"32\" width=\"132\" height=\"50\" rx=\"6\" fill=\"#ef4444\" opacity=\"0.2\" stroke=\"#ef4444\" stroke-width=\"1.5\"/><text x=\"84\" y=\"52\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">ΔH ＜ 0（負）</text><text x=\"84\" y=\"70\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#334155\">発熱反応</text><rect x=\"170\" y=\"32\" width=\"132\" height=\"50\" rx=\"6\" fill=\"#3b82f6\" opacity=\"0.2\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/><text x=\"236\" y=\"52\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">ΔH ＞ 0（正）</text><text x=\"236\" y=\"70\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#334155\">吸熱反応</text></svg>"
+      },
+      {
+        "id": "d1",
+        "heroine": "date",
+        "spot": "park",
+        "topic": "デート特別・遊園地・風船",
+        "intro": "今日は一緒に出かけられて嬉しいです♪ ふと気になったんだけど…",
+        "q": "ヘリウム風船が浮かぶ理由は、ヘリウムが空気よりどうだから？",
+        "options": ["密度が小さく軽いから", "燃えやすいから", "水に溶けやすいから", "反応性が高いから"],
+        "answer": 0,
+        "exp": "Heの分子量は4で、空気の平均分子量約28.8よりはるかに軽いため浮きます。",
+        "svg": "<svg viewBox=\"0 0 320 115\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"5\" width=\"300\" height=\"105\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><text x=\"160\" y=\"106\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#475569\">ヘリウム (He)</text><line x1=\"160\" y1=\"95\" x2=\"160\" y2=\"35\" stroke=\"#3b82f6\" stroke-width=\"3\"/><polygon points=\"154,40 166,40 160,30\" fill=\"#3b82f6\"/><text x=\"160\" y=\"24\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">上方置換法（空気より軽い）</text></svg>"
+      },
+      {
+        "id": "d2",
+        "heroine": "date",
+        "spot": "cafe",
+        "topic": "デート特別・カフェ・炭酸",
+        "intro": "今日は一緒に出かけられて嬉しいです♪ ふと気になったんだけど…",
+        "q": "レモンスカッシュを開けたときシュワッと泡が出るのは何の気体？",
+        "options": ["二酸化炭素（CO₂）", "酸素（O₂）", "水素（H₂）", "窒素（N₂）"],
+        "answer": 0,
+        "exp": "圧力を下げるとヘンリーの法則によりCO₂の溶解度が下がり気泡が出ます。"
+      },
+      {
+        "id": "d3",
+        "heroine": "date",
+        "spot": "library",
+        "topic": "デート特別・図書館・紙",
+        "intro": "今日は一緒に出かけられて嬉しいです♪ ふと気になったんだけど…",
+        "q": "本やノートの紙の主成分である天然高分子は？",
+        "options": ["セルロース", "アミロース", "グリコーゲン", "ポリエチレン"],
+        "answer": 0,
+        "exp": "植物の細胞壁を構成するβ-グルコースの縮合重合体です。"
+      },
+      {
+        "id": "d4",
+        "heroine": "date",
+        "spot": "festival",
+        "topic": "デート特別・花火・炎色反応",
+        "intro": "今日は一緒に出かけられて嬉しいです♪ ふと気になったんだけど…",
+        "q": "花火の美しい「青緑色〜緑色」の光を出すために主に使われる元素は？",
+        "options": ["ナトリウム（Na）", "銅（Cu）やバリウム（Ba）", "リチウム（Li）", "カルシウム（Ca）"],
+        "answer": 1,
+        "exp": "青緑色はCu、黄緑色はBaの炎色反応を利用しています。",
+        "svg": "<svg viewBox=\"0 0 320 105\" class=\"w-full max-w-sm mx-auto\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"310\" height=\"95\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/><circle cx=\"90.0\" cy=\"48\" r=\"22\" fill=\"#06b6d4\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"90.0\" y=\"86\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">Cu 青緑</text><circle cx=\"230.0\" cy=\"48\" r=\"22\" fill=\"#84cc16\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"230.0\" y=\"86\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1e293b\">Ba 黄緑</text></svg>"
+      },
+      {
+        "id": "d5",
+        "heroine": "date",
+        "spot": "winter",
+        "topic": "デート特別・イルミ・カイロ",
+        "intro": "今日は一緒に出かけられて嬉しいです♪ ふと気になったんだけど…",
+        "q": "冬の定番「使い捨てカイロ」が温かくなるのは、主にどの反応熱？",
+        "options": ["鉄（Fe）の酸化反応熱", "中和反応熱", "水の融解熱", "ドライアイスの昇華熱"],
+        "answer": 0,
+        "exp": "4Fe + 3O₂ → 2Fe₂O₃ の穏やかな酸化反応による発熱を利用しています。"
+      }
+    ];
+
+    const state = {
+      money: 1500,
+      timeIndex: 1,
+      selectedHeroine: 'shiori',
+      affection: { shiori: 15, milk: 15, hina: 15, rin: 15 },
+      streak: 0,
+      wrongIds: [],
+      mode: 'heroine',
+      currentOutfit: 'uniform',
+      currentSceneClass: '',
+      currentQuestion: null,
+      quizAnswered: false,
+      lastReactionType: 'normal',
+      galleryHeroine: 'shiori',
+      galleryOutfit: 'uniform'
+    };
+
+    function getRank(val) {
+      if (val >= 80) return '恋人';
+      if (val >= 50) return '気になる人';
+      if (val >= 25) return '友達';
+      return '知り合い';
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function renderSpriteHTML(heroineId, outfitKey = 'uniform', expressionKey = 'normal', small = false) {
+      const h = HEROINES[heroineId];
+      const outfit = OUTFIT_MAP[outfitKey] || OUTFIT_MAP.uniform;
+      const expr = EXPRESSION_MAP[expressionKey] || EXPRESSION_MAP.normal;
+      const imgUrl = h.sheets[outfit.sheet];
+
+      const bgSize = `400% ${outfit.rows * 100}%`;
+      const xPos = (expr.col / 3) * 100;
+      const yPos = outfit.rows > 1 ? (outfit.row / (outfit.rows - 1)) * 100 : 0;
+
+      const cls = small ? 'sprite-viewport-sm' : 'sprite-viewport';
+      return `<div class="${cls}" style="background-image:url('${imgUrl}'); background-size:${bgSize}; background-position:${xPos.toFixed(3)}% ${yPos}%;"></div>`;
+    }
+
+    function spawnHearts(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      for (let i = 0; i < 4; i++) {
+        const el = document.createElement('span');
+        el.className = 'heart-particle';
+        el.textContent = pickRandom(['💖', '💕', '✨', '♥']);
+        el.style.left = `${38 + Math.random() * 24}%`;
+        el.style.bottom = `${35 + Math.random() * 25}%`;
+        el.style.animationDelay = `${i * 0.12}s`;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 1400);
+      }
+    }
+
+    function showScreen(screenId) {
+      ['screen-home', 'screen-quiz', 'screen-date', 'screen-shop', 'screen-review', 'screen-gallery'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function updateHeaderAndHome() {
+      const t = TIMES[state.timeIndex];
+      document.body.className = `${t.bgClass} text-slate-800`;
+      document.getElementById('time-icon').textContent = t.icon;
+      document.getElementById('time-label').textContent = t.label;
+      document.getElementById('status-money').textContent = `¥${state.money.toLocaleString()}`;
+
+      const h = HEROINES[state.selectedHeroine];
+      const aff = state.affection[h.id];
+      const rank = getRank(aff);
+
+      document.getElementById('status-heroine').textContent = h.name;
+      document.getElementById('status-rank').textContent = rank;
+      document.getElementById('home-heroine-tag').textContent = `担当：${h.tag}`;
+      document.getElementById('home-affection-num').textContent = aff;
+      document.getElementById('home-affection-bar').style.width = `${Math.min(100, aff)}%`;
+      document.getElementById('home-dialogue-name').textContent = h.name;
+      document.getElementById('home-dialogue-name').style.backgroundColor = h.themeColor;
+      document.getElementById('review-count').textContent = state.wrongIds.length;
+
+      const sel = document.getElementById('heroine-selector');
+      sel.innerHTML = Object.values(HEROINES).map(item => {
+        const active = item.id === state.selectedHeroine;
+        return `
+          <button onclick="selectHeroine('${item.id}')" class="btn-game rounded-2xl p-2.5 text-left border-2 transition ${active ? 'bg-white border-pink-400 shadow' : 'bg-white/60 border-transparent hover:bg-white/90'}">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-xs sm:text-sm text-slate-800">${item.name}</span>
+              <span class="text-[11px] font-black text-rose-500">♥${state.affection[item.id]}</span>
+            </div>
+            <div class="text-[10px] text-slate-500 truncate mt-0.5">${item.tag.split('（')[0]}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('home-char-stage').innerHTML = renderSpriteHTML(h.id, 'uniform', state.lastReactionType);
+
+      const homeCard = document.getElementById('home-scene-card');
+      let homeBgClass = 'bg-classroom-sunset';
+      if (t.id === 'morning') homeBgClass = 'bg-classroom-day';
+      else if (h.id === 'shiori' && t.id === 'afterschool') homeBgClass = 'bg-library';
+      else if (t.id === 'night') homeBgClass = 'bg-library';
+      homeCard.className = `glass bg-scene-layer ${homeBgClass} rounded-3xl p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden min-h-[450px] lg:col-span-7`;
+    }
+
+    function refreshHomeDialogue() {
+      const h = HEROINES[state.selectedHeroine];
+      const timeKey = TIMES[state.timeIndex].id;
+      document.getElementById('home-dialogue-text').textContent = pickRandom(h.dialogues[timeKey]);
+    }
+
+    function cycleTime() {
+      state.timeIndex = (state.timeIndex + 1) % TIMES.length;
+      updateHeaderAndHome();
+      refreshHomeDialogue();
+    }
+
+    function selectHeroine(id) {
+      state.selectedHeroine = id;
+      state.lastReactionType = 'normal';
+      updateHeaderAndHome();
+      refreshHomeDialogue();
+    }
+
+    function goHome() {
+      state.lastReactionType = 'normal';
+      state.currentOutfit = 'uniform';
+      showScreen('screen-home');
+      updateHeaderAndHome();
+      refreshHomeDialogue();
+    }
+
+    function openDateSelector() {
+      const h = HEROINES[state.selectedHeroine];
+      const aff = state.affection[h.id];
+      document.getElementById('date-target-name').textContent = h.name;
+
+      const grid = document.getElementById('date-spots-grid');
+      grid.innerHTML = DATE_SPOTS.map(spot => {
+        const unlocked = aff >= spot.reqAff;
+        const outfitLabel = OUTFIT_MAP[spot.outfit].label;
+        return `
+          <button onclick="startDateSpot('${spot.id}')" ${unlocked ? '' : 'disabled'} class="btn-game rounded-2xl p-4 text-left border-2 ${unlocked ? 'bg-white/90 border-fuchsia-200 hover:border-fuchsia-400 shadow-sm' : 'bg-slate-100/80 border-slate-200'}">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-2xl">${spot.icon}</span>
+              <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${unlocked ? 'bg-fuchsia-100 text-fuchsia-700' : 'bg-slate-200 text-slate-500'}">
+                ${unlocked ? `衣装: ${outfitLabel}` : `好感度${spot.reqAff}で解放`}
+              </span>
+            </div>
+            <div class="font-black text-sm text-slate-800">${spot.name}</div>
+            <div class="text-[11px] text-slate-500 mt-1">${spot.desc}</div>
+          </button>
+        `;
+      }).join('');
+      showScreen('screen-date');
+    }
+
+    function startDateSpot(spotId) {
+      const spot = DATE_SPOTS.find(s => s.id === spotId);
+      if (!spot) return;
+      state.currentOutfit = spot.outfit;
+      state.currentSceneClass = spot.sceneClass;
+      startQuizMode('date', 'd1', spot);
+    }
+
+    function startQuizMode(mode = 'heroine', specificQuestionId = null, dateSpot = null) {
+      state.mode = mode;
+      state.quizAnswered = false;
+
+      let qObj = null;
+      if (specificQuestionId) {
+        qObj = QUESTION_BANK.find(q => q.id === specificQuestionId);
+      } else if (mode === 'tutor') {
+        qObj = pickRandom(QUESTION_BANK.filter(q => q.heroine !== 'date'));
+      } else {
+        const pool = QUESTION_BANK.filter(q => q.heroine === state.selectedHeroine);
+        qObj = pool.length > 0 ? pickRandom(pool) : QUESTION_BANK[0];
+      }
+      state.currentQuestion = qObj;
+
+      const h = HEROINES[state.selectedHeroine];
+      const sceneCard = document.getElementById('quiz-scene-card');
+      const speaker = document.getElementById('quiz-speaker-name');
+      const streakBadge = document.getElementById('quiz-streak-badge');
+      const badge = document.getElementById('quiz-mode-badge');
+      const outfitBadge = document.getElementById('quiz-outfit-badge');
+
+      sceneCard.className = 'glass bg-scene-layer rounded-3xl p-4 sm:p-5 flex-1 flex flex-col justify-between relative overflow-hidden transition-all duration-500';
+
+      if (mode === 'date' && dateSpot) {
+        state.currentOutfit = dateSpot.outfit;
+        sceneCard.classList.add(dateSpot.sceneClass);
+        badge.textContent = `${dateSpot.icon} ${dateSpot.name}デート`;
+        badge.className = 'bg-fuchsia-500 text-white text-xs font-black px-3 py-1 rounded-full shadow-sm';
+        speaker.textContent = h.name;
+        speaker.style.backgroundColor = h.themeColor;
+        document.getElementById('quiz-char-stage').innerHTML = renderSpriteHTML(h.id, state.currentOutfit, 'shy');
+        document.getElementById('quiz-intro').textContent = `【${dateSpot.name}】${h.name}「今日は二人きりで出かけてくれて嬉しい……♪」`;
+      } else {
+        state.currentOutfit = 'uniform';
+        if (mode === 'tutor') {
+          sceneCard.classList.add('bg-classroom-day');
+          badge.textContent = '💼 家庭教師バイト';
+          badge.className = 'bg-amber-500 text-white text-xs font-black px-3 py-1 rounded-full shadow-sm';
+          speaker.textContent = '友達（生徒）';
+          speaker.style.backgroundColor = '#f59e0b';
+          document.getElementById('quiz-intro').textContent = '「ねえ、ここテストに出そうなんだけど、教えてくれない？」';
+        } else {
+          sceneCard.classList.add('bg-library');
+          badge.textContent = '📖 会話クイズ';
+          badge.className = 'bg-pink-500 text-white text-xs font-black px-3 py-1 rounded-full shadow-sm';
+          speaker.textContent = h.name;
+          speaker.style.backgroundColor = h.themeColor;
+          document.getElementById('quiz-intro').textContent = qObj.intro;
+        }
+        document.getElementById('quiz-char-stage').innerHTML = renderSpriteHTML(h.id, 'uniform', 'normal');
+      }
+
+      outfitBadge.textContent = `衣装: ${OUTFIT_MAP[state.currentOutfit].label}`;
+      document.getElementById('quiz-topic-tag').textContent = qObj.topic;
+      document.getElementById('quiz-question').textContent = qObj.q;
+      document.getElementById('quiz-result-box').classList.add('hidden');
+
+      const optsEl = document.getElementById('quiz-options');
+      optsEl.innerHTML = qObj.options.map((opt, idx) => `
+        <button onclick="answerQuiz(${idx})" class="btn-game text-left p-3 rounded-xl bg-slate-50 hover:bg-pink-50 border-2 border-slate-200 hover:border-pink-300 text-sm font-bold text-slate-700 transition">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white border border-slate-300 text-xs font-black mr-2">${idx + 1}</span>
+          ${opt}
+        </button>
+      `).join('');
+
+      showScreen('screen-quiz');
+    }
+
+    function startTutorMode() {
+      startQuizMode('tutor');
+    }
+
+    function answerQuiz(idx) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+
+      const q = state.currentQuestion;
+      const isCorrect = idx === q.answer;
+      const h = HEROINES[state.selectedHeroine];
+
+      const buttons = document.getElementById('quiz-options').querySelectorAll('button');
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.answer) btn.className = 'p-3 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-sm font-black text-emerald-800 text-left';
+        else if (i === idx && !isCorrect) btn.className = 'p-3 rounded-xl bg-rose-100 border-2 border-rose-400 text-sm font-bold text-rose-700 text-left';
+      });
+
+      const resultBox = document.getElementById('quiz-result-box');
+      const resultTitle = document.getElementById('quiz-result-title');
+      const rewardText = document.getElementById('quiz-reward-text');
+      const reactionText = document.getElementById('quiz-reaction');
+
+      if (isCorrect) {
+        state.streak += 1;
+        const expr = (state.mode === 'date' || state.streak >= 3) ? 'shy' : 'happy';
+        state.lastReactionType = expr;
+        document.getElementById('quiz-char-stage').innerHTML = renderSpriteHTML(h.id, state.currentOutfit, expr);
+        spawnHearts('quiz-char-stage');
+
+        resultBox.className = 'mt-4 p-3.5 rounded-xl border-2 border-emerald-300 bg-emerald-50 pop-in';
+        resultTitle.textContent = '🎉 正解！素晴らしい！';
+        resultTitle.className = 'font-black text-sm text-emerald-700';
+
+        if (state.mode === 'tutor') {
+          const pay = 1000;
+          state.money += pay;
+          rewardText.textContent = `+¥${pay.toLocaleString()}`;
+          rewardText.className = 'text-xs font-black px-2 py-0.5 rounded-full bg-amber-200 text-amber-900';
+          reactionText.textContent = `「ありがとう！助かったよ！」`;
+        } else {
+          state.affection[h.id] = Math.min(100, state.affection[h.id] + 10);
+          rewardText.textContent = `好感度 +10`;
+          rewardText.className = 'text-xs font-black px-2 py-0.5 rounded-full bg-pink-200 text-pink-800';
+          reactionText.textContent = pickRandom(h.dialogues.correct);
+        }
+      } else {
+        state.streak = 0;
+        state.lastReactionType = 'sad';
+        document.getElementById('quiz-char-stage').innerHTML = renderSpriteHTML(h.id, state.currentOutfit, 'sad');
+        if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+
+        resultBox.className = 'mt-4 p-3.5 rounded-xl border-2 border-rose-300 bg-rose-50 pop-in';
+        resultTitle.textContent = '💦 惜しい！不正解…';
+        resultTitle.className = 'font-black text-sm text-rose-700';
+        rewardText.textContent = '復習ノートに追加';
+        rewardText.className = 'text-xs font-black px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+        reactionText.textContent = pickRandom(h.dialogues.wrong);
+      }
+
+      document.getElementById('quiz-explanation').textContent = q.exp;
+      document.getElementById('btn-quiz-next').textContent = (state.mode === 'date' || state.mode === 'review') ? 'ホームに戻る' : '次の問題へ →';
+      resultBox.classList.remove('hidden');
+      updateHeaderAndHome();
+    }
+
+    function nextQuizQuestion() {
+      if (state.mode === 'date' || state.mode === 'review') goHome();
+      else startQuizMode(state.mode);
+    }
+
+    function openShop() {
+      const h = HEROINES[state.selectedHeroine];
+      document.getElementById('shop-target-name').textContent = h.name;
+      document.getElementById('shop-feedback').classList.add('hidden');
+
+      const container = document.getElementById('shop-items');
+      container.innerHTML = SHOP_ITEMS.map(item => {
+        const isFav = h.favoriteGifts.includes(item.id);
+        const canBuy = state.money >= item.price;
+        return `
+          <div class="bg-white/90 rounded-2xl p-3.5 border-2 ${isFav ? 'border-pink-300' : 'border-slate-100'} flex flex-col justify-between shadow-sm">
+            <div>
+              <div class="flex items-start justify-between">
+                <span class="text-3xl">${item.icon}</span>
+                ${isFav ? '<span class="text-[10px] font-black bg-pink-500 text-white px-2 py-0.5 rounded-full">好み！</span>' : ''}
+              </div>
+              <h3 class="font-black text-sm text-slate-800 mt-2">${item.name}</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">${item.desc}</p>
+            </div>
+            <button onclick="buyGift('${item.id}')" ${canBuy ? '' : 'disabled'} class="btn-game mt-3 w-full py-2 rounded-xl text-xs font-black ${canBuy ? 'bg-emerald-500 hover:bg-emerald-600 text-white' : 'bg-slate-200 text-slate-400'}">
+              ¥${item.price.toLocaleString()} で贈る
+            </button>
+          </div>
+        `;
+      }).join('');
+      showScreen('screen-shop');
+    }
+
+    function buyGift(itemId) {
+      const item = SHOP_ITEMS.find(i => i.id === itemId);
+      if (!item || state.money < item.price) return;
+      const h = HEROINES[state.selectedHeroine];
+      const isFav = h.favoriteGifts.includes(item.id);
+      const gain = isFav ? 18 : 6;
+
+      state.money -= item.price;
+      state.affection[h.id] = Math.min(100, state.affection[h.id] + gain);
+
+      openShop();
+      document.getElementById('shop-feedback').classList.remove('hidden');
+      document.getElementById('shop-feedback-sprite').innerHTML = renderSpriteHTML(h.id, 'uniform', isFav ? 'shy' : 'happy', true);
+      document.getElementById('shop-feedback-title').textContent = `${item.name} をプレゼント！（好感度 +${gain}）`;
+      document.getElementById('shop-feedback-text').textContent = `${h.name}「${isFav ? h.dialogues.giftFav : h.dialogues.giftOther}」`;
+      updateHeaderAndHome();
+    }
+
+    function openReviewNotebook() {
+      const list = document.getElementById('review-list');
+      if (state.wrongIds.length === 0) {
+        list.innerHTML = `<div class="bg-white/80 rounded-2xl p-8 text-center"><p class="font-black text-slate-700">現在、復習ノートは空です！</p></div>`;
+      } else {
+        list.innerHTML = state.wrongIds.map(id => {
+          const q = QUESTION_BANK.find(item => item.id === id);
+          if (!q) return '';
+          return `
+            <div class="bg-white/90 rounded-2xl p-4 border border-indigo-100 shadow-sm flex items-center justify-between gap-3">
+              <div>
+                <span class="text-[10px] font-black bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">${q.topic}</span>
+                <p class="text-sm font-bold text-slate-800 mt-1">${q.q}</p>
+              </div>
+              <button onclick="startQuizMode('review', '${q.id}')" class="btn-game shrink-0 bg-indigo-500 text-white text-xs font-black px-4 py-2 rounded-xl">解き直す</button>
+            </div>
+          `;
+        }).join('');
+      }
+      showScreen('screen-review');
+    }
+
+    function openGallery() {
+      renderGallery();
+      showScreen('screen-gallery');
+    }
+
+    function setGalleryHeroine(id) { state.galleryHeroine = id; renderGallery(); }
+    function setGalleryOutfit(outfitKey) { state.galleryOutfit = outfitKey; renderGallery(); }
+
+    function renderGallery() {
+      document.getElementById('gallery-heroine-tabs').innerHTML = Object.values(HEROINES).map(h => `
+        <button onclick="setGalleryHeroine('${h.id}')" class="btn-game px-3 py-1.5 rounded-full text-xs font-black ${state.galleryHeroine === h.id ? 'bg-pink-500 text-white' : 'bg-white/80 text-slate-700'}">${h.name}</button>
+      `).join('');
+
+      document.getElementById('gallery-outfit-tabs').innerHTML = Object.entries(OUTFIT_MAP).map(([key, info]) => `
+        <button onclick="setGalleryOutfit('${key}')" class="btn-game px-3 py-1.5 rounded-full text-xs font-bold ${state.galleryOutfit === key ? 'bg-indigo-500 text-white' : 'bg-white/80 text-slate-600'}">${info.label}</button>
+      `).join('');
+
+      document.getElementById('gallery-grid').innerHTML = Object.entries(EXPRESSION_MAP).map(([exprKey, info]) => `
+        <div class="bg-white/85 rounded-2xl p-3 border border-white shadow-sm flex flex-col items-center justify-between">
+          <span class="text-[11px] font-black text-slate-700">${info.label}</span>
+          <div class="flex items-end justify-center overflow-hidden">${renderSpriteHTML(state.galleryHeroine, state.galleryOutfit, exprKey, true)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('gallery-bg-grid').innerHTML = BG_SCENES.map(bg => `
+        <div class="bg-white/90 rounded-2xl p-2 border border-white shadow-sm flex flex-col gap-1.5">
+          <div class="w-full h-24 rounded-xl bg-scene-layer ${bg.cssClass} border border-slate-200"></div>
+          <div class="text-[11px] font-black text-slate-700 truncate">${bg.label}</div>
+        </div>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderAndHome();
+      refreshHomeDialogue();
+    });
+  </script>
+</body>
+</html>
