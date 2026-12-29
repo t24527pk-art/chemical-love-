@@ -46,13 +46,15 @@
       pointer-events: none;
     }
 
-    .glass {
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
-    }
+    .glass:not(.bg-scene-layer) {
+  background: rgba(255, 255, 255, 0.86);
+}
+.glass {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+}
 
     @keyframes breathe {
       0%, 100% { transform: translateY(0px) scale(1); }
